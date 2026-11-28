@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LingoKids Adventure (5-7 Tuổi)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap');
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: 'Nunito', sans-serif;
+    background: linear-gradient(180deg, #74b9ff 0%, #a29bfe 100%);
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    color: #2d3436; overflow-x: hidden;
+  }
+  header {
+    width: 100%; max-width: 600px; padding: 14px 18px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(255,255,255,0.92); backdrop-filter: blur(8px);
+    border-bottom-left-radius: 24px; border-bottom-right-radius: 24px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.12); position: sticky; top: 0; z-index: 10;
+  }
+  .logo { font-size: 20px; font-weight: 900; color: #0984e3; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .stats { display: flex; gap: 8px; align-items: center; }
+  .pill {
+    background: #ffeaa7; border: 2px solid #fdcb6e; border-radius: 20px;
+    padding: 4px 12px; font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 4px;
+  }
+  .pill.streak { background: #fab1a0; border-color: #e17055; color: #fff; }
+  .btn-trophy {
+    background: #55efc4; border: none; border-bottom: 4px solid #00b894;
+    border-radius: 16px; padding: 6px 12px; font-size: 18px; cursor: pointer; font-weight: 800;
+  }
+  .btn-trophy:active { transform: translateY(3px); border-bottom-width: 1px; }
+  main { width: 100%; max-width: 600px; padding: 18px; flex: 1; display: flex; flex-direction: column; }
+  .grid-topics { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 10px; }
+  .topic-card {
+    background: #fff; border-radius: 28px; padding: 22px 14px; text-align: center;
+    box-shadow: 0 10px 0 rgba(0,0,0,0.12); cursor: pointer; transition: transform 0.15s;
+    border: 4px solid #fff;
+  }
+  .topic-card:active { transform: translateY(6px); box-shadow: 0 4px 0 rgba(0,0,0,0.12); }
+  .topic-icon { font-size: 58px; display: block; margin-bottom: 8px; }
+  .topic-title { font-size: 19px; font-weight: 900; color: #2d3436; }
+  .topic-sub { font-size: 13px; font-weight: 700; color: #636e72; margin-top: 2px; }
+  .mode-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .tab-btn {
+    flex: 1; padding: 10px 6px; border-radius: 18px; border: none;
+    background: rgba(255,255,255,0.75); font-family: inherit; font-weight: 800; font-size: 13px;
+    cursor: pointer; border-bottom: 4px solid rgba(0,0,0,0.15); color: #2d3436;
+  }
+  .tab-btn.active { background: #ffeaa7; border-bottom-color: #f39c12; transform: translateY(-2px); }
+  .card-stage {
+    background: #fff; border-radius: 32px; padding: 24px 18px; text-align: center;
+    box-shadow: 0 12px 0 rgba(0,0,0,0.12); flex: 1; display: flex; flex-direction: column;
+    justify-content: space-between; align-items: center;
+  }
+  .big-emoji { font-size: 105px; margin: 10px 0; transition: transform 0.25s cubic-bezier(.17,.67,.35,1.45); cursor: pointer; }
+  .big-emoji:active { transform: scale(1.25) rotate(6deg); }
+  .word-en { font-size: 38px; font-weight: 900; color: #0984e3; letter-spacing: 1px; }
+  .word-ipa { font-size: 16px; color: #636e72; font-weight: 700; margin-top: -4px; }
+  .word-vi { font-size: 20px; font-weight: 800; color: #00b894; margin-top: 6px; background: #e8f8f5; padding: 4px 16px; border-radius: 14px; }
+  .audio-row { display: flex; gap: 12px; margin: 16px 0; }
+  .btn-3d {
+    border: none; border-radius: 22px; padding: 14px 22px; font-family: inherit;
+    font-size: 17px; font-weight: 900; color: #fff; cursor: pointer;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.2); transition: transform 0.1s; display: flex; align-items: center; gap: 8px;
+  }
+  .btn-3d:active { transform: translateY(5px); box-shadow: 0 1px 0 rgba(0,0,0,0.2); }
+  .btn-blue { background: #0984e3; }
+  .btn-orange { background: #e17055; }
+  .btn-green { background: #00b894; }
+  .btn-purple { background: #6c5ce7; }
+  .nav-row { display: flex; justify-content: space-between; width: 100%; gap: 12px; margin-top: 10px; }
+  .quiz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; margin-top: 12px; }
+  .quiz-opt {
+    background: #f8f9fa; border: 4px solid #dfe6e9; border-radius: 24px;
+    padding: 18px 10px; font-size: 56px; cursor: pointer;
+    box-shadow: 0 6px 0 #b2bec3; transition: transform 0.1s;
+  }
+  .quiz-opt:active { transform: translateY(5px); box-shadow: 0 1px 0 #b2bec3; }
+  .quiz-opt.correct { background: #55efc4; border-color: #00b894; box-shadow: 0 6px 0 #00b894; }
+  .quiz-opt.wrong { background: #ff7675; border-color: #d63031; animation: shake 0.35s; }
+  .slots-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 14px 0; }
+  .slot {
+    width: 44px; height: 52px; border-radius: 14px; background: #dfe6e9;
+    border-bottom: 4px solid #b2bec3; font-size: 26px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; color: #2d3436;
+  }
+  .slot.filled { background: #ffeaa7; border-bottom-color: #fdcb6e; color: #d63031; }
+  .letters-pool { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+  .letter-key {
+    width: 48px; height: 54px; border-radius: 16px; border: none; background: #74b9ff;
+    color: #fff; font-family: inherit; font-size: 24px; font-weight: 900;
+    box-shadow: 0 5px 0 #0984e3; cursor: pointer;
+  }
+  .letter-key:active { transform: translateY(4px); box-shadow: 0 1px 0 #0984e3; }
+  .letter-key.used { opacity: 0.25; pointer-events: none; }
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none;
+    align-items: center; justify-content: center; padding: 20px; z-index: 50;
+  }
+  .modal-box {
+    background: #fff; border-radius: 30px; padding: 24px; width: 100%; max-width: 420px; text-align: center;
+  }
+  .trophy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+  .trophy-item { padding: 14px; border-radius: 20px; background: #f1f2f6; opacity: 0.45; }
+  .trophy-item.unlocked { opacity: 1; background: #ffeaa7; border: 3px solid #fdcb6e; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+  .star-pop {
+    position: fixed; font-size: 48px; pointer-events: none; z-index: 100;
+    animation: flyUp 0.9s ease-out forwards;
+  }
+  @keyframes flyUp { 0%{opacity:1;transform:translateY(0) scale(0.6)} 100%{opacity:0;transform:translateY(-140px) scale(1.4)} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo" onclick="goHome()">🦁 LingoKids</div>
+  <div class="stats">
+    <div class="pill">⭐ <span id="starCount">0</span></div>
+    <div class="pill streak">🔥 <span id="streakCount">0</span></div>
+    <button class="btn-trophy" onclick="openTrophies()">🏆</button>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<div class="modal-bg" id="trophyModal" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-box">
+    <h2 style="margin:0;color:#0984e3;font-size:24px;">🏆 Bảng Vàng Của Bé</h2>
+    <p style="margin:6px 0 0;color:#636e72;font-weight:700;">Thu thập đủ sao để mở khóa cúp nhé!</p>
+    <div class="trophy-grid" id="trophyList"></div>
+    <button class="btn-3d btn-green" style="width:100%;justify-content:center;" onclick="document.getElementById('trophyModal').style.display='none'">Tiếp tục chơi 🎮</button>
+  </div>
+</div>
+
+<script>
+const DATA = {
+  animals: {
+    title: "Animals", sub: "Động vật", icon: "🦁", color: "#ffeaa7",
+    words: [
+      { en: "LION", ipa: "/ˈlaɪ.ən/", vi: "Sư tử", emoji: "🦁" },
+      { en: "ELEPHANT", ipa: "/ˈel.ɪ.fənt/", vi: "Con voi", emoji: "🐘" },
+      { en: "MONKEY", ipa: "/ˈmʌŋ.ki/", vi: "Con khỉ", emoji: "🐵" },
+      { en: "RABBIT", ipa: "/ˈræb.ɪt/", vi: "Con thỏ", emoji: "🐰" },
+      { en: "TIGER", ipa: "/ˈtaɪ.ɡər/", vi: "Con hổ", emoji: "🐯" },
+      { en: "DOLPHIN", ipa: "/ˈdɒl.fɪn/", vi: "Cá heo", emoji: "🐬" }
+    ]
+  },
+  colors: {
+    title: "Colors & Shapes", sub: "Màu & Hình", icon: "🎨", color: "#fab1a0",
+    words: [
+      { en: "RED", ipa: "/red/", vi: "Màu đỏ", emoji: "🔴" },
+      { en: "BLUE", ipa: "/bluː/", vi: "Màu xanh dương", emoji: "🔵" },
+      { en: "YELLOW", ipa: "/ˈjel.əʊ/", vi: "Màu vàng", emoji: "🟡" },
+      { en: "GREEN", ipa: "/ɡriːn/", vi: "Màu xanh lá", emoji: "🟢" },
+      { en: "STAR", ipa: "/stɑːr/", vi: "Hình ngôi sao", emoji: "⭐" },
+      { en: "HEART", ipa: "/hɑːt/", vi: "Hình trái tim", emoji: "❤️" }
+    ]
+  },
+  numbers: {
+    title: "Numbers & Math", sub: "Số đếm & Toán", icon: "🔢", color: "#81ecec",
+    words: [
+      { en: "ONE", ipa: "/wʌn/", vi: "Số một (1)", emoji: "1️⃣" },
+      { en: "THREE", ipa: "/θriː/", vi: "Số ba (3)", emoji: "3️⃣" },
+      { en: "FIVE", ipa: "/faɪv/", vi: "Số năm (5)", emoji: "5️⃣" },
+      { en: "SEVEN", ipa: "/ˈsev.ən/", vi: "Số bảy (7)", emoji: "7️⃣" },
+      { en: "TEN", ipa: "/ten/", vi: "Số mười (10)", emoji: "🔟" },
+      { en: "PLUS", ipa: "/plʌs/", vi: "Phép cộng (+)", emoji: "➕" }
+    ]
+  },
+  school: {
+    title: "School", sub: "Trường học", icon: "🎒", color: "#a29bfe",
+    words: [
+      { en: "BOOK", ipa: "/bʊk/", vi: "Quyển sách", emoji: "📘" },
+      { en: "PENCIL", ipa: "/ˈpen.səl/", vi: "Bút chì", emoji: "✏️" },
+      { en: "BAG", ipa: "/bæɡ/", vi: "Cặp sách", emoji: "🎒" },
+      { en: "APPLE", ipa: "/ˈæp.əl/", vi: "Quả táo", emoji: "🍎" },
+      { en: "BUS", ipa: "/bʌs/", vi: "Xe buýt", emoji: "🚌" },
+      { en: "CLOCK", ipa: "/klɒk/", vi: "Đồng hồ", emoji: "⏰" }
+    ]
+  }
+};
+
+let state = JSON.parse(localStorage.getItem('lingokids_v1') || '{"stars":0,"streak":0}');
+let currentTopic = null, mode = 'flash', idx = 0, spellInput = [], spellPool = [];
+
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playTone(freq, type='sine', dur=0.15) {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+  osc.type = type; osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + dur);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(); osc.stop(audioCtx.currentTime + dur);
+}
+function sfxWin() { playTone(523,'triangle',0.12); setTimeout(()=>playTone(659,'triangle',0.12),100); setTimeout(()=>playTone(784,'triangle',0.25),200); }
+function sfxWrong() { playTone(200,'sawtooth',0.25); }
+
+function speak(text, slow=false) {
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.toLowerCase());
+  u.lang = 'en-US'; u.rate = slow ? 0.55 : 0.9; u.pitch = 1.15;
+  window.speechSynthesis.speak(u);
+}
+
+function addStar(e) {
+  state.stars++; state.streak++;
+  localStorage.setItem('lingokids_v1', JSON.stringify(state));
+  updateStats(); sfxWin();
+  const pop = document.createElement('div');
+  pop.className = 'star-pop'; pop.textContent = '⭐+1';
+  pop.style.left = (e ? e.clientX - 20 : window.innerWidth/2) + 'px';
+  pop.style.top = (e ? e.clientY - 20 : 200) + 'px';
+  document.body.appendChild(pop);
+  setTimeout(()=>pop.remove(), 900);
+}
+
+function updateStats() {
+  document.getElementById('starCount').textContent = state.stars;
+  document.getElementById('streakCount').textContent = state.streak;
+}
+
+function goHome() {
+  currentTopic = null;
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <h2 style="color:#fff;text-align:center;margin:6px 0 4px;text-shadow:0 3px 6px rgba(0,0,0,0.2);">Chọn chủ đề bé thích nào! 🚀</h2>
+    <div class="grid-topics">
+      ${Object.entries(DATA).map(([key, t]) => `
+        <div class="topic-card" style="background:${t.color}" onclick="startTopic('${key}')">
+          <span class="topic-icon">${t.icon}</span>
+          <div class="topic-title">${t.title}</div>
+          <div class="topic-sub">${t.sub}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function startTopic(key) {
+  currentTopic = key; mode = 'flash'; idx = 0;
+  renderLesson();
+}
+
+function setMode(m) {
+  mode = m; idx = 0;
+  if (m === 'spell') initSpell();
+  renderLesson();
+}
+
+function initSpell() {
+  const w = DATA[currentTopic].words[idx].en;
+  spellInput = Array(w.length).fill('');
+  spellPool = w.split('').map((ch, i) => ({ ch, id: i, used: false })).sort(() => Math.random() - 0.5);
+}
+
+function renderLesson() {
+  const topic = DATA[currentTopic];
+  const item = topic.words[idx];
+  const app = document.getElementById('app');
+  let stageHTML = '';
+
+  if (mode === 'flash') {
+    speak(item.en);
+    stageHTML = `
+      <div class="big-emoji" onclick="speak('${item.en}')">${item.emoji}</div>
+      <div>
+        <div class="word-en">${item.en}</div>
+        <div class="word-ipa">${item.ipa}</div>
+        <div class="word-vi">${item.vi}</div>
+      </div>
+      <div class="audio-row">
+        <button class="btn-3d btn-blue" onclick="speak('${item.en}', false)">🔊 Nghe</button>
+        <button class="btn-3d btn-orange" onclick="speak('${item.en}', true)">🐢 Đọc chậm</button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-3d btn-purple" onclick="idx=(idx-1+${topic.words.length})%${topic.words.length};renderLesson()">⬅️ Trước</button>
+        <button class="btn-3d btn-green" onclick="addStar(event);idx=(idx+1)%${topic.words.length};renderLesson()">Tiếp theo ➡️</button>
+      </div>
+    `;
+  } else if (mode === 'quiz') {
+    speak(item.en);
+    const others = topic.words.filter((_, i) => i !== idx).sort(() => Math.random() - 0.5).slice(0, 3);
+    const options = [item, ...others].sort(() => Math.random() - 0.5);
+    stageHTML = `
+      <div style="font-size:18px;font-weight:800;color:#636e72;">Nghe và chọn hình đúng nhé!</div>
+      <button class="btn-3d btn-blue" style="margin:10px auto;" onclick="speak('${item.en}')">🔊 Nghe lại: "${item.en}"</button>
+      <div class="quiz-grid">
+        ${options.map(o => `
+          <div class="quiz-opt" onclick="checkQuiz(this, '${o.en === item.en}', event)">${o.emoji}</div>
+        `).join('')}
+      </div>
+    `;
+  } else if (mode === 'spell') {
+    stageHTML = `
+      <div class="big-emoji" style="font-size:76px;margin:2px 0;" onclick="speak('${item.en}')">${item.emoji}</div>
+      <div style="font-weight:800;color:#00b894;">${item.vi} <button style="border:none;background:#dfe6e9;border-radius:10px;padding:2px 8px;cursor:pointer;" onclick="speak('${item.en}')">🔊</button></div>
+      <div class="slots-row">
+        ${spellInput.map((c, i) => `<div class="slot ${c?'filled':''}" onclick="removeLetter(${i})">${c}</div>`).join('')}
+      </div>
+      <div class="letters-pool">
+        ${spellPool.map(p => `<button class="letter-key ${p.used?'used':''}" onclick="pickLetter(${p.id}, event)">${p.ch}</button>`).join('')}
+      </div>
+    `;
+  }
+
+  app.innerHTML = `
+    <div class="mode-tabs">
+      <button class="tab-btn ${mode==='flash'?'active':''}" onclick="setMode('flash')">1. Thẻ từ 📇</button>
+      <button class="tab-btn ${mode==='quiz'?'active':''}" onclick="setMode('quiz')">2. Nghe chọn 🎯</button>
+      <button class="tab-btn ${mode==='spell'?'active':''}" onclick="setMode('spell')">3. Ghép chữ 🧩</button>
+    </div>
+    <div class="card-stage">${stageHTML}</div>
+  `;
+}
+
+function checkQuiz(el, isCorrect, e) {
+  if (isCorrect === 'true') {
+    el.classList.add('correct');
+    addStar(e);
+    setTimeout(() => { idx = (idx + 1) % DATA[currentTopic].words.length; renderLesson(); }, 850);
+  } else {
+    el.classList.add('wrong');
+    state.streak = 0; updateStats(); sfxWrong();
+    setTimeout(() => el.classList.remove('wrong'), 400);
+  }
+}
+
+function pickLetter(id, e) {
+  const emptyIdx = spellInput.indexOf('');
+  if (emptyIdx === -1) return;
+  const itemObj = spellPool.find(p => p.id === id);
+  itemObj.used = true;
+  spellInput[emptyIdx] = itemObj.ch;
+  playTone(440 + emptyIdx * 60, 'sine', 0.1);
+  renderLesson();
+
+  const target = DATA[currentTopic].words[idx].en;
+  if (!spellInput.includes('')) {
+    if (spellInput.join('') === target) {
+      speak(target);
+      addStar(e);
+      setTimeout(() => {
+        idx = (idx + 1) % DATA[currentTopic].words.length;
+        initSpell(); renderLesson();
+      }, 1000);
+    } else {
+      sfxWrong(); state.streak = 0; updateStats();
+      setTimeout(() => { initSpell(); renderLesson(); }, 600);
+    }
+  }
+}
+
+function removeLetter(slotIdx) {
+  const ch = spellInput[slotIdx];
+  if (!ch) return;
+  const usedObj = spellPool.find(p => p.used && p.ch === ch);
+  if (usedObj) usedObj.used = false;
+  spellInput[slotIdx] = '';
+  renderLesson();
+}
+
+function openTrophies() {
+  const list = [
+    { icon: "🥉", name: "Khởi đầu", req: 5 },
+    { icon: "🥈", name: "Chăm chỉ", req: 15 },
+    { icon: "🥇", name: "Siêu sao", req: 30 },
+    { icon: "👑", name: "Vua Tiếng Anh", req: 50 }
+  ];
+  document.getElementById('trophyList').innerHTML = list.map(t => `
+    <div class="trophy-item ${state.stars >= t.req ? 'unlocked' : ''}">
+      <div style="font-size:40px;">${t.icon}</div>
+      <div style="font-weight:900;font-size:15px;">${t.name}</div>
+      <div style="font-size:12px;font-weight:700;color:#636e72;">Cần ${t.req} ⭐</div>
+    </div>
+  `).join('');
+  document.getElementById('trophyModal').style.display = 'flex';
+}
+
+updateStats();
+goHome();
+</script>
+</body>
+</html>
